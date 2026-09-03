@@ -27,8 +27,11 @@ from hermes_constants import get_hermes_home
 logger = logging.getLogger(__name__)
 
 # Canonical index location. Override via config key ``plugins.index_url``.
+# Keep the catalog in this repository so forks can review and update it
+# atomically with the client, without depending on a separate unpublished repo.
 DEFAULT_INDEX_URL = (
-    "https://raw.githubusercontent.com/NousResearch/hermes-plugin-index/main/index.json"
+    "https://raw.githubusercontent.com/NousResearch/hermes-agent/main/"
+    "hermes_cli/data/plugin_index.json"
 )
 
 # Cache the fetched index for 24 hours; a stale cache is still preferred over
@@ -199,7 +202,11 @@ def _fetch_remote() -> Optional[List[PluginIndexEntry]]:
         _write_cache(text)
         return entries
     except Exception as exc:
-        logger.debug("plugin index: remote fetch failed (%s): %s", url, exc)
+        logger.warning(
+            "plugin index: could not reach %s (%s); using cached or bundled index",
+            url,
+            exc,
+        )
         return None
 
 
